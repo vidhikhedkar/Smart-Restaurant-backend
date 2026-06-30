@@ -1,32 +1,23 @@
-require("dotenv").config();
 const express = require("express");
 const http = require("http");
-const { Server } = require("socket.io");
-const connectDB = require("./server/config/db.js");
 const cors = require("cors");
+const { Server } = require("socket.io");
+require("dotenv").config(); // Ensure your environment variables are loaded (.env)
 
-connectDB();
+// Import the database connection function
+const connectDB = require("./server/config/db");
 
 const app = express();
-const server = http.createServer(app);
-
-// CORS setup for frontend
-app.use(cors({
-  origin: "http://localhost:5173",  // frontend URL
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true
-}));
-
+app.use(cors());
 app.use(express.json());
 
-// Make io available in routes
+// Establish connection to MongoDB
+connectDB();
+
+const server = http.createServer(app);
+
 const io = new Server(server, {
-    cors: {
-        origin: "http://localhost:5173",
-        methods: ["GET", "POST", "PUT", "DELETE"],
-        credentials: true
-    }
+    cors: { origin: "*" },
 });
 
 app.use((req, res, next) => {
@@ -34,15 +25,20 @@ app.use((req, res, next) => {
     next();
 });
 
-// Socket handlers
-require("./socket")(io);
+// ROUTES
+const authRoutes = require("./server/routes/authRoutes.js");
+const menuRoutes = require("./server/routes/menuRoutes.js");
+const orderRoutes = require("./server/routes/orderRoutes.js");
 
-// Routes
-app.use("/api/auth", require("./server/routes/authRoutes"));
-app.use("/api/menu", require("./server/routes/menuRoutes"));
-app.use("/api/orders", require("./server/routes/orderRoutes"));
+app.use("/api/auth", authRoutes);
+app.use("/api/menu", menuRoutes);
+app.use("/api/orders", orderRoutes);
 
-const PORT = process.env.PORT || 8080;
-server.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+// SOCKET
+io.on("connection", (socket) => {
+    console.log("User connected:", socket.id);
+});
+
+server.listen(8080, () => {
+    console.log("Server running on 8080");
 });

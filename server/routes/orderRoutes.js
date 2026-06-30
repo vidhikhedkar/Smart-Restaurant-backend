@@ -8,9 +8,12 @@ const {
     getOrderById
 } = require("../controllers/orderController");
 
-router.post("/", createOrder);
-router.get("/:id", getOrderById);
+router.post("/", auth, createOrder);
+
 router.get("/", auth, role("kitchen"), getOrders);
+
 router.put("/:id", auth, role("kitchen"), updateOrderStatus);
+
+router.get("/:id", auth, getOrderById);
 
 module.exports = router;
