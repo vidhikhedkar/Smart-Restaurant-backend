@@ -39,6 +39,14 @@ io.on("connection", (socket) => {
     console.log("User connected:", socket.id);
 });
 
+app.get("/", (req, res) => {
+    res.json({
+        success: true,
+        message: "Blog API is running successfully 🚀",
+    });
+});
+
+
 server.listen(8080, () => {
     console.log("Server running on 8080");
 });
