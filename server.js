@@ -42,7 +42,7 @@ io.on("connection", (socket) => {
 app.get("/", (req, res) => {
     res.json({
         success: true,
-        message: "Blog API is running successfully 🚀",
+        message: "Smart-Restaurant API is running successfully 🚀",
     });
 });
 
